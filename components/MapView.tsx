@@ -75,7 +75,9 @@ export default function MapView({ shapes, dots, focus, context, focusKey, hover 
         ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + z + '/' + y + '/' + x
         : layer === 'terrain'
           ? 'https://tile.opentopomap.org/' + z + '/' + x + '/' + y + '.png'
-          : 'https://tile.openstreetmap.org/' + z + '/' + x + '/' + y + '.png';
+          : layer === 'original'
+            ? 'https://basemaps.cartocdn.com/rastertiles/voyager/' + z + '/' + x + '/' + y + '.png'
+            : 'https://tile.openstreetmap.org/' + z + '/' + x + '/' + y + '.png';
       tiles.push({ x: a[0], y: a[1], w: b[0] - a[0], h: b[1] - a[1], url });
     }
     return {
@@ -180,7 +182,7 @@ export default function MapView({ shapes, dots, focus, context, focusKey, hover 
           <button aria-pressed={showLabels} className={showLabels ? 'active' : ''} onClick={() => setShowLabels((v) => !v)}>Labels</button>
         </div>
       </div>
-      <div className="map-attribution">{layer === 'original' || layer === 'street' ? '© OpenStreetMap contributors' : layer === 'terrain' ? '© OpenTopoMap · © OpenStreetMap' : 'Tiles © Esri'}</div>
+      <div className="map-attribution">{layer === 'original' ? '© CARTO · © OpenStreetMap contributors' : layer === 'street' ? '© OpenStreetMap contributors' : layer === 'terrain' ? '© OpenTopoMap · © OpenStreetMap' : 'Tiles © Esri'}</div>
       <div className="zoom" onPointerDown={(e) => e.stopPropagation()}>
         <button aria-label="Zoom in" onClick={() => zoomAt(1.5, size.w / 2, size.h / 2)}>+</button>
         <button aria-label="Zoom out" onClick={() => zoomAt(1 / 1.5, size.w / 2, size.h / 2)}>−</button>
