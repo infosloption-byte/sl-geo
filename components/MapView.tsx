@@ -22,6 +22,9 @@ export default function MapView({ shapes, dots, focus, context, focusKey, hover 
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [view, setView] = useState<View>(HOME);
   const [layer, setLayer] = useState<'street' | 'satellite' | 'terrain'>('street');
+  const [showBoundaries, setShowBoundaries] = useState(true);
+  const [showOffices, setShowOffices] = useState(true);
+  const [showLabels, setShowLabels] = useState(true);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const dragged = useRef(0);
 
@@ -140,8 +143,8 @@ export default function MapView({ shapes, dots, focus, context, focusKey, hover 
         <svg width={size.w} height={size.h} role="group" aria-label="Map of Sri Lanka">
           <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
             {geo.tiles.map((t) => <image key={t.url} href={t.url} x={t.x} y={t.y} width={t.w} height={t.h} preserveAspectRatio="none" />)}
-            {geo.context.map((d, i) => <path key={i} d={d} className="context" />)}
-            {geo.shapes.map((g, i) => {
+            {showBoundaries && geo.context.map((d, i) => <path key={i} d={d} className="context" />)}
+            {showBoundaries && geo.shapes.map((g, i) => {
               const s = shapes[i];
               return (
                 <path key={s.id} d={g.d} fill={s.fill} tabIndex={0} role="button" aria-label={s.title}
@@ -151,7 +154,7 @@ export default function MapView({ shapes, dots, focus, context, focusKey, hover 
                 </path>
               );
             })}
-            {dots.map((d) => {
+            {showOffices && dots.map((d) => {
               const [x, y] = geo.projection(d.point)!;
               return (
                 <circle key={d.key} cx={x} cy={y} r={(d.active ? 6 : 3.5) / view.k}
@@ -161,11 +164,18 @@ export default function MapView({ shapes, dots, focus, context, focusKey, hover 
               );
             })}
           </g>
-          <g className="labels">{labels.map((l) => <text key={l.key} x={l.x} y={l.y}>{l.text}</text>)}</g>
+          {showLabels && <g className="labels">{labels.map((l) => <text key={l.key} x={l.x} y={l.y}>{l.text}</text>)}</g>}
         </svg>
       )}
-      <div className="map-layers" onPointerDown={(e) => e.stopPropagation()} aria-label="Map layers">
-        {(['street', 'satellite', 'terrain'] as const).map((v) => <button key={v} className={layer === v ? 'selected' : ''} onClick={() => setLayer(v)}>{v[0].toUpperCase() + v.slice(1)}</button>)}
+      <div className="map-controls" onPointerDown={(e) => e.stopPropagation()}>
+        <div className="map-layers" aria-label="Map layers">
+          {(['street', 'satellite', 'terrain'] as const).map((v) => <button key={v} className={layer === v ? 'selected' : ''} onClick={() => setLayer(v)}>{v[0].toUpperCase() + v.slice(1)}</button>)}
+        </div>
+        <div className="map-filters" aria-label="Map filters">
+          <button aria-pressed={showBoundaries} className={showBoundaries ? 'active' : ''} onClick={() => setShowBoundaries((v) => !v)}>Boundaries</button>
+          <button aria-pressed={showOffices} className={showOffices ? 'active' : ''} onClick={() => setShowOffices((v) => !v)}>Post offices</button>
+          <button aria-pressed={showLabels} className={showLabels ? 'active' : ''} onClick={() => setShowLabels((v) => !v)}>Labels</button>
+        </div>
       </div>
       <div className="map-attribution">{layer === 'street' ? '© OpenStreetMap contributors' : layer === 'terrain' ? '© OpenTopoMap · © OpenStreetMap' : 'Tiles © Esri'}</div>
       <div className="zoom" onPointerDown={(e) => e.stopPropagation()}>
