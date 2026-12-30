@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Country, DistrictData, Index, Postal, Selection } from '@/lib/types';
 import MapView, { type Shape, type Dot } from './MapView';
 import Search from './Search';
+import Link from 'next/link';
 
 const HUES: Record<string, number> = {
   'LK-1': 12, 'LK-2': 140, 'LK-3': 198, 'LK-4': 268, 'LK-5': 322,
@@ -161,7 +162,7 @@ export default function Explorer() {
   const unmapped = inDistrict.filter((p) => !p.dsd);
 
   return (
-    <main className="app">
+    <main className="app" id="map">
       <aside className="panel">
         <header>
           <h1>Sri Lanka Postal Code Finder</h1>
@@ -230,7 +231,7 @@ function CodeCard({ records, index }: { records: Postal[]; index: Index }) {
   const names = [...new Set(records.map((r) => r.name))];
   return (
     <div className="card">
-      <div className="big">{first.code}</div>
+      <Link className="big code-detail-link" href={`/code/${first.code}`} aria-label={`View details for postal code ${first.code}`}>{first.code}</Link>
       <div>
         <strong>{names.join(', ')}</strong>
         <div className="meta">{[first.si, first.ta].filter(Boolean).join(' · ')}</div>
