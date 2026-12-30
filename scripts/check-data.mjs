@@ -6,6 +6,7 @@ import { geoArea, geoContains } from 'd3-geo';
 const read = (f) => JSON.parse(fs.readFileSync(new URL(`../public/data/${f}`, import.meta.url)));
 const country = read('country.json');
 const index = read('index.json');
+const census = JSON.parse(fs.readFileSync(new URL('../data/census-2024.json', import.meta.url)));
 
 assert.equal(country.provinces.features.length, 9);
 assert.equal(country.districts.features.length, 25);
