@@ -47,3 +47,41 @@ footer { margin-top: auto; font-size: .75rem; color: var(--muted); border-top: 1
   .map { grid-row: 1; height: 55dvh; }
   .panel { grid-row: 2; border-right: 0; overflow: visible; }
 }
+
+
+/* Postal code detail pages */
+.code-page { width: min(1040px, calc(100% - 40px)); margin: 0 auto; padding: 22px 0 40px; }
+.code-header, .code-crumb, .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.code-header { padding: 4px 0 22px; border-bottom: 1px solid var(--line); }
+.code-header a, .code-crumb a, .code-footer a { color: var(--accent); text-decoration: none; }
+.code-header .brand { color: var(--ink); font-weight: 800; font-size: 1.1rem; letter-spacing: -.03em; }
+.code-crumb { justify-content: flex-start; padding: 20px 0; color: var(--muted); font-size: .85rem; }
+.code-hero { display: flex; justify-content: space-between; align-items: end; gap: 24px; padding: 34px; border: 1px solid var(--line); border-radius: 18px; background: var(--sea); }
+.eyebrow { color: var(--muted); font-size: .72rem; font-weight: 800; letter-spacing: .12em; }
+.code-hero h1 { font-size: clamp(3rem, 8vw, 5rem); line-height: 1; letter-spacing: -.06em; margin: 10px 0; font-variant-numeric: tabular-nums; }
+.code-hero h2 { font-size: 1.2rem; margin: 0 0 5px; }
+.code-hero p:last-child { color: var(--muted); }
+.map-link { white-space: nowrap; text-decoration: none; background: var(--accent); color: white; border-radius: 9px; padding: 11px 15px; font-weight: 700; }
+.code-section { margin-top: 34px; }
+.code-section > h2, .section-heading h2 { font-size: 1.25rem; margin: 5px 0 14px; }
+.detail-grid, .stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.detail-grid article, .stats-grid article { display: flex; flex-direction: column; gap: 5px; padding: 15px; border: 1px solid var(--line); border-radius: 11px; min-width: 0; }
+.detail-grid article span, .stats-grid article span, .stats-grid article small { color: var(--muted); font-size: .8rem; }
+.detail-grid article strong { font-size: .98rem; overflow-wrap: anywhere; }
+.stats-grid article strong { font-size: 1.45rem; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.source-pill { border: 1px solid var(--line); border-radius: 30px; padding: 5px 10px; color: var(--muted); font-size: .78rem; white-space: nowrap; }
+.data-note { margin-top: 14px; color: var(--muted); font-size: .8rem; line-height: 1.6; }
+.code-footer { border-top: 1px solid var(--line); margin-top: 38px; padding-top: 18px; color: var(--muted); font-size: .82rem; line-height: 1.7; }
+.code-detail-link { color: var(--accent); text-decoration: none; }
+.map-layers { position: absolute; z-index: 2; top: 12px; right: 12px; display: flex; gap: 3px; padding: 4px; border: 1px solid #c8d0d4; border-radius: 10px; background: #fff; box-shadow: 0 2px 10px #0002; }
+.map-layers button { padding: 6px 9px; border-radius: 6px; color: #35464e; font-size: .78rem; }
+.map-layers button.selected { background: #263b46; color: #fff; }
+.map-attribution { position: absolute; z-index: 1; bottom: 4px; left: 7px; padding: 2px 5px; border-radius: 3px; background: #ffffffd9; color: #33434b; font-size: 10px; pointer-events: none; }
+@media (max-width: 680px) {
+  .code-page { width: min(100% - 28px, 1040px); padding-top: 14px; }
+  .code-hero { display: block; padding: 23px; }
+  .map-link { display: inline-block; margin-top: 20px; }
+  .detail-grid, .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .map-layers { top: 8px; right: 8px; }
+  .map-layers button { padding: 5px 7px; font-size: .7rem; }
+}
