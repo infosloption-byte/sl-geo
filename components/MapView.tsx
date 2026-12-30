@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { geoMercator, geoPath } from 'd3-geo';
+import { geoBounds, geoMercator, geoPath } from 'd3-geo';
 import type { Feature, MultiPolygon } from 'geojson';
 
 export type Shape = {
@@ -21,6 +21,10 @@ export default function MapView({ shapes, dots, focus, context, focusKey, hover 
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [view, setView] = useState<View>(HOME);
+  const [layer, setLayer] = useState<'street' | 'satellite' | 'terrain'>('street');
+  const [showBoundaries, setShowBoundaries] = useState(true);
+  const [showOffices, setShowOffices] = useState(true);
+  const [showLabels, setShowLabels] = useState(true);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const dragged = useRef(0);
 
@@ -52,12 +56,34 @@ export default function MapView({ shapes, dots, focus, context, focusKey, hover 
     const projection = geoMercator().fitExtent([[pad, pad], [size.w - pad, size.h - pad]],
       { type: 'FeatureCollection', features: focus });
     const path = geoPath(projection);
+    const [[west, south], [east, north]] = geoBounds({ type: 'FeatureCollection', features: focus });
+    const span = Math.max(0.15, east - west);
+    const z = Math.max(5, Math.min(13, Math.round(Math.log2((size.w * 360) / (256 * span)))));
+    const n = 2 ** z;
+    const tileX = (lon: number) => Math.floor((lon + 180) / 360 * n);
+    const tileY = (lat: number) => {
+      const rad = Math.max(-85.0511, Math.min(85.0511, lat)) * Math.PI / 180;
+      return Math.floor((1 - Math.asinh(Math.tan(rad)) / Math.PI) / 2 * n);
+    };
+    const lonAt = (x: number) => x / n * 360 - 180;
+    const latAt = (y: number) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI;
+    const tiles = [];
+    for (let x = tileX(west); x <= tileX(east); x++) for (let y = tileY(north); y <= tileY(south); y++) {
+      const a = projection([lonAt(x), latAt(y)])!;
+      const b = projection([lonAt(x + 1), latAt(y + 1)])!;
+      const url = layer === 'satellite'
+        ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + z + '/' + y + '/' + x
+        : layer === 'terrain'
+          ? 'https://tile.opentopomap.org/' + z + '/' + x + '/' + y + '.png'
+          : 'https://tile.openstreetmap.org/' + z + '/' + x + '/' + y + '.png';
+      tiles.push({ x: a[0], y: a[1], w: b[0] - a[0], h: b[1] - a[1], url });
+    }
     return {
-      projection,
+      projection, tiles,
       context: context.map((f) => path(f) ?? ''),
       shapes: shapes.map((s) => ({ d: path(s.feature) ?? '', c: path.centroid(s.feature), area: path.area(s.feature) })),
     };
-  }, [size, focus, context, shapes]);
+  }, [size, focus, context, shapes, layer]);
 
   // Greedy label placement in screen space: biggest areas first, skip overlaps. Zooming reveals more.
   const labels = useMemo(() => {
@@ -111,13 +137,14 @@ export default function MapView({ shapes, dots, focus, context, focusKey, hover 
       onPointerUp={(e) => pointers.current.delete(e.pointerId)}
       onPointerLeave={(e) => pointers.current.delete(e.pointerId)}
       onPointerCancel={(e) => pointers.current.delete(e.pointerId)}
-      onClickCapture={(e) => { if (dragged.current > 8 && e.detail !== 0) { e.stopPropagation(); e.preventDefault(); } }}
+      onClickCapture={(e) => { if (!(e.target as Element).closest?.(".map-controls, .zoom") && dragged.current > 8 && e.detail !== 0) { e.stopPropagation(); e.preventDefault(); } }}
     >
       {geo && (
         <svg width={size.w} height={size.h} role="group" aria-label="Map of Sri Lanka">
           <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
-            {geo.context.map((d, i) => <path key={i} d={d} className="context" />)}
-            {geo.shapes.map((g, i) => {
+            {geo.tiles.map((t) => <image key={t.url} href={t.url} x={t.x} y={t.y} width={t.w} height={t.h} preserveAspectRatio="none" />)}
+            {showBoundaries && geo.context.map((d, i) => <path key={i} d={d} className="context" />)}
+            {showBoundaries && geo.shapes.map((g, i) => {
               const s = shapes[i];
               return (
                 <path key={s.id} d={g.d} fill={s.fill} tabIndex={0} role="button" aria-label={s.title}
@@ -127,7 +154,7 @@ export default function MapView({ shapes, dots, focus, context, focusKey, hover 
                 </path>
               );
             })}
-            {dots.map((d) => {
+            {showOffices && dots.map((d) => {
               const [x, y] = geo.projection(d.point)!;
               return (
                 <circle key={d.key} cx={x} cy={y} r={(d.active ? 6 : 3.5) / view.k}
@@ -137,9 +164,20 @@ export default function MapView({ shapes, dots, focus, context, focusKey, hover 
               );
             })}
           </g>
-          <g className="labels">{labels.map((l) => <text key={l.key} x={l.x} y={l.y}>{l.text}</text>)}</g>
+          {showLabels && <g className="labels">{labels.map((l) => <text key={l.key} x={l.x} y={l.y}>{l.text}</text>)}</g>}
         </svg>
       )}
+      <div className="map-controls" onPointerDown={(e) => e.stopPropagation()}>
+        <div className="map-layers" aria-label="Map layers">
+          {(['street', 'satellite', 'terrain'] as const).map((v) => <button key={v} className={layer === v ? 'selected' : ''} onClick={() => setLayer(v)}>{v[0].toUpperCase() + v.slice(1)}</button>)}
+        </div>
+        <div className="map-filters" aria-label="Map filters">
+          <button aria-pressed={showBoundaries} className={showBoundaries ? 'active' : ''} onClick={() => setShowBoundaries((v) => !v)}>Boundaries</button>
+          <button aria-pressed={showOffices} className={showOffices ? 'active' : ''} onClick={() => setShowOffices((v) => !v)}>Post offices</button>
+          <button aria-pressed={showLabels} className={showLabels ? 'active' : ''} onClick={() => setShowLabels((v) => !v)}>Labels</button>
+        </div>
+      </div>
+      <div className="map-attribution">{layer === 'street' ? '© OpenStreetMap contributors' : layer === 'terrain' ? '© OpenTopoMap · © OpenStreetMap' : 'Tiles © Esri'}</div>
       <div className="zoom" onPointerDown={(e) => e.stopPropagation()}>
         <button aria-label="Zoom in" onClick={() => zoomAt(1.5, size.w / 2, size.h / 2)}>+</button>
         <button aria-label="Zoom out" onClick={() => zoomAt(1 / 1.5, size.w / 2, size.h / 2)}>−</button>
