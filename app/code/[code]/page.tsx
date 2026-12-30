@@ -40,7 +40,7 @@ export default async function PostalCodePage({ params }: { params: Promise<{ cod
   const first = records[0];
   const district = country().districts.features.find((d) => d.properties.id === first.district)?.properties.name ?? 'Sri Lanka';
   const city = data.cities.find((c) => c.id === first.dsd);
-  const stats = census().regions[first.district];
+  const stats = census().regions[first.dsd ?? first.district];
   const values = stats?.values;
   const uniqueNames = [...new Set(records.map((p) => p.name))];
   return <main className="code-page">
@@ -48,7 +48,7 @@ export default async function PostalCodePage({ params }: { params: Promise<{ cod
     <nav className="code-crumb"><Link href="/">Sri Lanka</Link><span>›</span><span>{district}</span><span>›</span><strong>{code}</strong></nav>
     <section className="code-hero">
       <div><p className="eyebrow">SRI LANKA POSTAL CODE</p><h1>{code}</h1><h2>{uniqueNames.join(', ')}</h2><p>{city?.name ? `${city.name} · ` : ''}{district} District, Sri Lanka</p></div>
-      <Link className="map-link" href={`/?code=${code}`}>View on interactive map <span>↗</span></Link>
+      <Link className="map-link" href={`/?district=${first.district}&code=${code}`}>View on interactive map <span>↗</span></Link>
     </section>
     <section className="code-section"><h2>Post office details</h2><div className="detail-grid">
       <article><span>Postal code</span><strong>{code}</strong></article>
@@ -58,7 +58,7 @@ export default async function PostalCodePage({ params }: { params: Promise<{ cod
       <article><span>Location confidence</span><strong>{first.how === 'gps' ? 'Coordinate matched' : first.how === 'name' ? 'Approximate place-name match' : 'Not mapped'}</strong></article>
       <article><span>Source confirmation</span><strong>{first.confirmed ? 'Cross-checked with Sri Lanka Post list' : 'Single-source listing'}</strong></article>
     </div></section>
-    <section className="code-section"><div className="section-heading"><div><p className="eyebrow">CENSUS OF POPULATION AND HOUSING 2024</p><h2>{district} District at a glance</h2></div><span className="source-pill">2024 Census</span></div>
+    <section className="code-section"><div className="section-heading"><div><p className="eyebrow">CENSUS OF POPULATION AND HOUSING 2024</p><h2>{stats?.name ?? district} {stats?.level === 'dsd' ? 'DS Division' : 'District'} at a glance</h2></div><span className="source-pill">2024 Census</span></div>
       {values ? <div className="stats-grid">
         <article><span>Population</span><strong>{number(values.population)}</strong></article>
         <article><span>Households</span><strong>{number(values.households)}</strong></article>
@@ -67,11 +67,11 @@ export default async function PostalCodePage({ params }: { params: Promise<{ cod
         <article><span>Age 0–14</span><strong>{number(values.age0_14)}</strong><small>{percent(values.age0_14, values.population)}</small></article>
         <article><span>Age 15–64</span><strong>{number(values.age15_64)}</strong><small>{percent(values.age15_64, values.population)}</small></article>
         <article><span>Age 65+</span><strong>{number(values.age65)}</strong><small>{percent(values.age65, values.population)}</small></article>
-        <article><span>Piped water access</span><strong>{percent(values.pipedWater, values.households)}</strong></article>
-        <article><span>Grid electricity</span><strong>{percent(values.gridPower, values.households)}</strong></article>
-        <article><span>Gas for cooking</span><strong>{percent(values.gasCooking, values.households)}</strong></article>
+        <article><span>Piped water access</span><strong>{percent(values.pipedWater, values.waterHouseholds)}</strong></article>
+        <article><span>Grid electricity</span><strong>{percent(values.gridPower, values.lightingHouseholds)}</strong></article>
+        <article><span>Gas for cooking</span><strong>{percent(values.gasCooking, values.cookingHouseholds)}</strong></article>
       </div> : <p>District census summary is not available.</p>}
-      <p className="data-note">District-level census indicators are shown for context; they are not measurements for this individual post office or postal code. Source: Department of Census and Statistics, Sri Lanka.</p>
+      <p className="data-note">Administrative-area census indicators are shown for context; they are not measurements for this individual post office or postal code. Source: Department of Census and Statistics, Sri Lanka.</p>
     </section>
     <footer className="code-footer">Postal area boundaries are estimates, not official postcode boundaries. Confirm postal details with Sri Lanka Post before relying on them. <Link href="/">Return to SL Geo</Link></footer>
   </main>;
