@@ -68,7 +68,7 @@ export default function MapView({ shapes, dots, focus, context, focusKey, hover 
     const lonAt = (x: number) => x / n * 360 - 180;
     const latAt = (y: number) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI;
     const tiles = [];
-    if (layer !== 'original') for (let x = tileX(west); x <= tileX(east); x++) for (let y = tileY(north); y <= tileY(south); y++) {
+    for (let x = tileX(west); x <= tileX(east); x++) for (let y = tileY(north); y <= tileY(south); y++) {
       const a = projection([lonAt(x), latAt(y)])!;
       const b = projection([lonAt(x + 1), latAt(y + 1)])!;
       const url = layer === 'satellite'
@@ -147,7 +147,7 @@ export default function MapView({ shapes, dots, focus, context, focusKey, hover 
             {showBoundaries && geo.shapes.map((g, i) => {
               const s = shapes[i];
               return (
-                <path key={s.id} d={g.d} fill={s.fill} tabIndex={0} role="button" aria-label={s.title}
+                <path key={s.id} d={g.d} fill={s.active ? '#f2b63d' : s.fill} tabIndex={0} role="button" aria-label={s.title}
                   className={`shape${s.active ? ' active' : ''}${hover === s.id ? ' hover' : ''}`}
                   onClick={s.onClick} onKeyDown={(e) => e.key === 'Enter' && s.onClick()}>
                   <title>{s.title}</title>
@@ -177,7 +177,7 @@ export default function MapView({ shapes, dots, focus, context, focusKey, hover 
           <button aria-pressed={showLabels} className={showLabels ? 'active' : ''} onClick={() => setShowLabels((v) => !v)}>Labels</button>
         </div>
       </div>
-      <div className="map-attribution">{layer === 'original' ? 'Original SL Geo map' : layer === 'street' ? '© OpenStreetMap contributors' : layer === 'terrain' ? '© OpenTopoMap · © OpenStreetMap' : 'Tiles © Esri'}</div>
+      <div className="map-attribution">{layer === 'original' || layer === 'street' ? '© OpenStreetMap contributors' : layer === 'terrain' ? '© OpenTopoMap · © OpenStreetMap' : 'Tiles © Esri'}</div>
       <div className="zoom" onPointerDown={(e) => e.stopPropagation()}>
         <button aria-label="Zoom in" onClick={() => zoomAt(1.5, size.w / 2, size.h / 2)}>+</button>
         <button aria-label="Zoom out" onClick={() => zoomAt(1 / 1.5, size.w / 2, size.h / 2)}>−</button>
