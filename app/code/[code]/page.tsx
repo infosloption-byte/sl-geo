@@ -10,7 +10,7 @@ type Census = { year: number; source: string; regions: Record<string, { name: st
 const read = <T,>(file: string): T => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public/data', file), 'utf8'));
 const index = () => read<Index>('index.json');
 const country = () => read<{ districts: { features: { properties: { id: string; name: string } }[] } }>('country.json');
-const census = () => read<Census>('census-2024.json');
+const census = () => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data/census-2024.json'), 'utf8')) as Census;
 const codes = () => [...new Set(index().postal.map((p) => p.code))];
 
 export function generateStaticParams() { return codes().map((code) => ({ code })); }
