@@ -33,7 +33,7 @@ const percent = (n?: number, total?: number) => n && total ? `${(n / total * 100
 
 export default async function PostalCodePage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
-  if (!/^\\d{5}$/.test(code)) return <main className="code-page"><h1>Postal code not found</h1><Link href="/">Back to map</Link></main>;
+  if (!/^\d{5}$/.test(code)) return <main className="code-page"><h1>Postal code not found</h1><Link href="/">Back to map</Link></main>;
   const data = index();
   const records = data.postal.filter((p) => p.code === code);
   if (!records.length) return <main className="code-page"><h1>Postal code not found</h1><p>We could not find code {code} in our directory.</p><Link href="/">Explore the map</Link></main>;
