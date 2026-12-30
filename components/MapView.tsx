@@ -137,7 +137,7 @@ export default function MapView({ shapes, dots, focus, context, focusKey, hover 
       onPointerUp={(e) => pointers.current.delete(e.pointerId)}
       onPointerLeave={(e) => pointers.current.delete(e.pointerId)}
       onPointerCancel={(e) => pointers.current.delete(e.pointerId)}
-      onClickCapture={(e) => { if (dragged.current > 8 && e.detail !== 0) { e.stopPropagation(); e.preventDefault(); } }}
+      onClickCapture={(e) => { if (!(e.target as Element).closest?.(".map-controls, .zoom") && dragged.current > 8 && e.detail !== 0) { e.stopPropagation(); e.preventDefault(); } }}
     >
       {geo && (
         <svg width={size.w} height={size.h} role="group" aria-label="Map of Sri Lanka">
