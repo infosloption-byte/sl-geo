@@ -147,11 +147,14 @@ export default function MapView({ shapes, dots, focus, context, focusKey, hover 
             {showBoundaries && geo.shapes.map((g, i) => {
               const s = shapes[i];
               return (
-                <path key={s.id} d={g.d} fill={s.active ? '#f2b63d' : s.fill} tabIndex={0} role="button" aria-label={s.title}
+                <g key={s.id}>
+                  {s.active && <path d={g.d} className="shape-halo" aria-hidden="true" />}
+                  <path d={g.d} fill={s.active ? '#ff4d35' : s.fill} tabIndex={0} role="button" aria-label={s.title}
                   className={`shape${s.active ? ' active' : ''}${hover === s.id ? ' hover' : ''}`}
                   onClick={s.onClick} onKeyDown={(e) => e.key === 'Enter' && s.onClick()}>
-                  <title>{s.title}</title>
-                </path>
+                    <title>{s.title}</title>
+                  </path>
+                </g>
               );
             })}
             {showOffices && dots.map((d) => {
