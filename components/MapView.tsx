@@ -182,7 +182,7 @@ export default function MapView({ shapes, dots, focus, context, focusKey, hover 
           <button aria-pressed={showLabels} className={showLabels ? 'active' : ''} onClick={() => setShowLabels((v) => !v)}>Labels</button>
         </div>
       </div>
-      <div className="map-attribution">{layer === 'original' || layer === 'street' ? '© OpenStreetMap contributors' : layer === 'terrain' ? '© OpenTopoMap · © OpenStreetMap' : 'Tiles © Esri'}</div>
+      <div className="map-attribution">{layer === 'original' ? '© CARTO · © OpenStreetMap contributors' : layer === 'street' ? '© OpenStreetMap contributors' : layer === 'terrain' ? '© OpenTopoMap · © OpenStreetMap' : 'Tiles © Esri'}</div>
       <div className="zoom" onPointerDown={(e) => e.stopPropagation()}>
         <button aria-label="Zoom in" onClick={() => zoomAt(1.5, size.w / 2, size.h / 2)}>+</button>
         <button aria-label="Zoom out" onClick={() => zoomAt(1 / 1.5, size.w / 2, size.h / 2)}>−</button>
