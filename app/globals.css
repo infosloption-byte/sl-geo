@@ -32,8 +32,8 @@ summary { cursor: pointer; color: var(--muted); padding: 8px 10px; }
 footer { margin-top: auto; font-size: .75rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
 .map { position: relative; background: var(--sea); overflow: hidden; touch-action: none; user-select: none; min-height: 0; min-width: 0; cursor: grab; }
 .map svg { display: block; }
-.context { fill: var(--land); stroke: var(--bg); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.shape { stroke: #fff; stroke-width: 1; vector-effect: non-scaling-stroke; cursor: pointer; }
+.context { fill: var(--land); fill-opacity: .22; stroke: var(--bg); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.shape { fill-opacity: .42; stroke: #fff; stroke-width: 1; vector-effect: non-scaling-stroke; cursor: pointer; }
 .shape:hover, .shape.hover { filter: brightness(1.12); stroke: #14262e; stroke-width: 1.6; }
 .shape.active { stroke: #14262e; stroke-width: 3; filter: saturate(1.6); }
 .shape:focus-visible { outline: none; stroke: #14262e; stroke-width: 3; }
