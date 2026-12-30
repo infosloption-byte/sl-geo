@@ -21,7 +21,7 @@ export default function MapView({ shapes, dots, focus, context, focusKey, hover 
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [view, setView] = useState<View>(HOME);
-  const [layer, setLayer] = useState<'street' | 'satellite' | 'terrain'>('street');
+  const [layer, setLayer] = useState<'original' | 'street' | 'satellite' | 'terrain'>('original');
   const [showBoundaries, setShowBoundaries] = useState(true);
   const [showOffices, setShowOffices] = useState(true);
   const [showLabels, setShowLabels] = useState(true);
@@ -68,7 +68,7 @@ export default function MapView({ shapes, dots, focus, context, focusKey, hover 
     const lonAt = (x: number) => x / n * 360 - 180;
     const latAt = (y: number) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI;
     const tiles = [];
-    for (let x = tileX(west); x <= tileX(east); x++) for (let y = tileY(north); y <= tileY(south); y++) {
+    if (layer !== 'original') for (let x = tileX(west); x <= tileX(east); x++) for (let y = tileY(north); y <= tileY(south); y++) {
       const a = projection([lonAt(x), latAt(y)])!;
       const b = projection([lonAt(x + 1), latAt(y + 1)])!;
       const url = layer === 'satellite'
@@ -169,7 +169,7 @@ export default function MapView({ shapes, dots, focus, context, focusKey, hover 
       )}
       <div className="map-controls" onPointerDown={(e) => e.stopPropagation()}>
         <div className="map-layers" aria-label="Map layers">
-          {(['street', 'satellite', 'terrain'] as const).map((v) => <button key={v} className={layer === v ? 'selected' : ''} onClick={() => setLayer(v)}>{v[0].toUpperCase() + v.slice(1)}</button>)}
+          {(['original', 'street', 'satellite', 'terrain'] as const).map((v) => <button key={v} className={layer === v ? 'selected' : ''} onClick={() => setLayer(v)}>{v === 'original' ? 'Original' : v[0].toUpperCase() + v.slice(1)}</button>)}
         </div>
         <div className="map-filters" aria-label="Map filters">
           <button aria-pressed={showBoundaries} className={showBoundaries ? 'active' : ''} onClick={() => setShowBoundaries((v) => !v)}>Boundaries</button>
@@ -177,7 +177,7 @@ export default function MapView({ shapes, dots, focus, context, focusKey, hover 
           <button aria-pressed={showLabels} className={showLabels ? 'active' : ''} onClick={() => setShowLabels((v) => !v)}>Labels</button>
         </div>
       </div>
-      <div className="map-attribution">{layer === 'street' ? '© OpenStreetMap contributors' : layer === 'terrain' ? '© OpenTopoMap · © OpenStreetMap' : 'Tiles © Esri'}</div>
+      <div className="map-attribution">{layer === 'original' ? 'Original SL Geo map' : layer === 'street' ? '© OpenStreetMap contributors' : layer === 'terrain' ? '© OpenTopoMap · © OpenStreetMap' : 'Tiles © Esri'}</div>
       <div className="zoom" onPointerDown={(e) => e.stopPropagation()}>
         <button aria-label="Zoom in" onClick={() => zoomAt(1.5, size.w / 2, size.h / 2)}>+</button>
         <button aria-label="Zoom out" onClick={() => zoomAt(1 / 1.5, size.w / 2, size.h / 2)}>−</button>
