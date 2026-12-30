@@ -75,7 +75,9 @@ export default function MapView({ shapes, dots, focus, context, focusKey, hover 
         ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + z + '/' + y + '/' + x
         : layer === 'terrain'
           ? 'https://tile.opentopomap.org/' + z + '/' + x + '/' + y + '.png'
-          : 'https://tile.openstreetmap.org/' + z + '/' + x + '/' + y + '.png';
+          : layer === 'original'
+            ? 'https://basemaps.cartocdn.com/rastertiles/voyager/' + z + '/' + x + '/' + y + '.png'
+            : 'https://tile.openstreetmap.org/' + z + '/' + x + '/' + y + '.png';
       tiles.push({ x: a[0], y: a[1], w: b[0] - a[0], h: b[1] - a[1], url });
     }
     return {
